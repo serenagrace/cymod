@@ -12,7 +12,7 @@ requires-python = ">=3.11,<3.12"
 dependencies = ["cynthia>=1.10.2,<2", "discord-py[voice]"]
 
 [project.optional-dependencies]
-dev = ["pytest", "black", "isort"]
+dev = ["pytest", "black", "isort", "pre-commit"]
 
 [tool.cynthia.plugin]
 api = 1
