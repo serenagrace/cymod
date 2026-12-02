@@ -1,5 +1,8 @@
 # CyMod
 
+[![Cynthia](https://img.shields.io/github/v/release/serenagrace/cynthia?label=Cynthia)](https://github.com/serenagrace/cynthia)
+[![Tests](https://github.com/serenagrace/cymod/actions/workflows/tests.yml/badge.svg)](https://github.com/serenagrace/cymod/actions/workflows/tests.yml)
+
 CyMod is an optional Discord member-screening and moderation plugin for
 Cynthia. It requires Cynthia's API 1 plugin support and Python 3.11.
 
