@@ -37,4 +37,7 @@ tests with `python -m pytest -m "not discord_live"`. Live tests use a
 dedicated test bot and guild; configure their `DISCORD_TEST_*` environment
 variables before explicitly selecting `-m discord_live`.
 
+To bump the package version, run `python bin/bump_version.py patch` (or
+`minor`, `major`, or an explicit `X.Y.Z`); add `--dry-run` to preview it.
+
 CyMod is licensed under GPL-3.0-or-later.
