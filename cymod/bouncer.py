@@ -38,9 +38,7 @@ class BouncerCog(commands.Cog):
         view = InsightView(
             user,
             member,
-            timeout=int(
-                self.bot.context.config.get("cymod_insight_timeout", 3600)
-            ),
+            timeout=int(self.bot.context.config.get("cymod_insight_timeout", 3600)),
         )
         suspicions = view.suspicions
         if not len(suspicions):

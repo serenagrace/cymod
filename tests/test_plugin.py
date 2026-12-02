@@ -57,9 +57,7 @@ def test_insight_command_uses_the_plugin_view():
             client=SimpleNamespace(
                 fetch_user=AsyncMock(return_value=user),
                 context=SimpleNamespace(
-                    config=SimpleNamespace(
-                        get=Mock(return_value="123")
-                    )
+                    config=SimpleNamespace(get=Mock(return_value="123"))
                 ),
             ),
             guild=SimpleNamespace(fetch_member=AsyncMock(return_value=member)),

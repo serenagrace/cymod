@@ -41,4 +41,8 @@ tests with `python -m pytest -m "not discord_live"`. Live tests use a
 dedicated test bot and guild; configure their `DISCORD_TEST_*` environment
 variables before explicitly selecting `-m discord_live`.
 
+Run `env/bin/pre-commit install --install-hooks` to enable formatting checks on
+commits and pushes. Activate `env` before running `bin/black.sh` to format the
+project.
+
 CyMod is licensed under GPL-3.0-or-later.
