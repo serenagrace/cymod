@@ -293,14 +293,12 @@ def test_bouncer_simulation_auto_bans_suspicious_user():
         member.guild.text_channels = [user_insights, general_chat]
         bot = SimpleNamespace(
             fetch_user=AsyncMock(return_value=user),
-            context=SimpleNamespace(
-                config=SimpleNamespace(get=Mock(return_value="987"))
-            ),
+            config=SimpleNamespace(get=Mock(return_value="987")),
         )
 
         await BouncerCog(bot).on_member_join(member)
 
-        bot.context.config.get.assert_called_once_with("cymod_insight_timeout", 3600)
+        bot.config.get.assert_called_once_with("cymod_insight_timeout", 3600)
         member.ban.assert_awaited_once()
         member.kick.assert_not_awaited()
         user_insights.send.assert_awaited_once()
