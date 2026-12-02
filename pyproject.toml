@@ -17,7 +17,7 @@ dev = ["pytest", "black", "isort", "pre-commit"]
 [tool.cynthia.plugin]
 config_defaults = "{\"cymod\":{\"insight_timeout\":\"3600\"}}"
 config_aliases = { "cymod_insight_timeout" = "cymod.insight_timeout" }
-config_prefixes = { "cymod_" = "obs." }
+config_prefixes = { "cymod_" = "cymod." }
 api = 1
 name = "cymod"
 requires = []
