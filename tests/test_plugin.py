@@ -54,18 +54,35 @@ def test_insight_command_uses_the_plugin_view():
         user = SimpleNamespace(id=42, mention="<@42>")
         member = SimpleNamespace(id=42)
         interaction = SimpleNamespace(
-            client=SimpleNamespace(fetch_user=AsyncMock(return_value=user)),
+            client=SimpleNamespace(
+                fetch_user=AsyncMock(return_value=user),
+                context=SimpleNamespace(
+                    config=SimpleNamespace(
+                        get=Mock(return_value="123")
+                    )
+                ),
+            ),
             guild=SimpleNamespace(fetch_member=AsyncMock(return_value=member)),
             response=SimpleNamespace(defer=AsyncMock(), send_message=AsyncMock()),
             followup=SimpleNamespace(send=AsyncMock()),
         )
         view = object()
         original = applications.InsightView
-        applications.InsightView = lambda actual_user, actual_member: view
+        captured = {}
+
+        def make_view(actual_user, actual_member, *, timeout):
+            captured["timeout"] = timeout
+            return view
+
+        applications.InsightView = make_view
         try:
             await applications.insight.callback(interaction, "42")
         finally:
             applications.InsightView = original
+        interaction.client.context.config.get.assert_called_once_with(
+            "cymod_insight_timeout", 3600
+        )
+        assert captured["timeout"] == 123
         interaction.response.defer.assert_awaited_once_with(thinking=True)
         interaction.followup.send.assert_awaited_once_with(view=view)
 

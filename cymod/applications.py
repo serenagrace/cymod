@@ -19,7 +19,12 @@ async def insight(interaction: discord.Interaction, userid: str):
         )
         return
     await interaction.response.defer(thinking=True)
-    await interaction.followup.send(view=InsightView(user, member))
+    timeout = int(
+        interaction.client.context.config.get("cymod_insight_timeout", 3600)
+    )
+    await interaction.followup.send(
+        view=InsightView(user, member, timeout=timeout)
+    )
 
 
 @app_commands.command()

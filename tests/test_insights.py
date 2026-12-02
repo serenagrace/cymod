@@ -2,7 +2,7 @@ import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import discord
 import pytest
@@ -99,7 +99,8 @@ def test_insight_view_renders_analysis_and_tracks_lifecycle():
         user = make_user(name="ordinary-user")
         role = SimpleNamespace(name="Moderator")
         member = make_member(user, roles=[role])
-        view = InsightView(user, member)
+        view = InsightView(user, member, timeout=123)
+        assert view.timeout == 123
         view.message = SimpleNamespace(edit=AsyncMock())
 
         contents = [text for child in view.children for text in text_contents(child)]
@@ -290,14 +291,23 @@ def test_bouncer_simulation_auto_bans_suspicious_user():
         user_insights = SimpleNamespace(name="user-insights", send=AsyncMock())
         general_chat = SimpleNamespace(name="general-chat", send=AsyncMock())
         member.guild.text_channels = [user_insights, general_chat]
-        bot = SimpleNamespace(fetch_user=AsyncMock(return_value=user))
+        bot = SimpleNamespace(
+            fetch_user=AsyncMock(return_value=user),
+            context=SimpleNamespace(
+                config=SimpleNamespace(get=Mock(return_value="987"))
+            ),
+        )
 
         await BouncerCog(bot).on_member_join(member)
 
+        bot.context.config.get.assert_called_once_with(
+            "cymod_insight_timeout", 3600
+        )
         member.ban.assert_awaited_once()
         member.kick.assert_not_awaited()
         user_insights.send.assert_awaited_once()
         assert "Auto-Banned by bouncer" in member.ban.await_args.kwargs["reason"]
+        assert InsightView.VIEWS["20"]["42"][0].timeout == 987
         InsightView.VIEWS.clear()
 
     asyncio.run(run())

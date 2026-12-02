@@ -46,9 +46,9 @@ class InsightView(discord.ui.LayoutView):
 
     VIEWS = {}
 
-    def __init__(self, user, member):
+    def __init__(self, user, member, *, timeout=50 * 60):
         """Build and register an insight view for a Discord member."""
-        super().__init__(timeout=60 * 60 * 24)
+        super().__init__(timeout=timeout)
         self.action_row = None
 
         self.suspicions = InsightView.gather_suspicions(user, member)

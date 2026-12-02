@@ -35,7 +35,13 @@ class BouncerCog(commands.Cog):
         user = await self.bot.fetch_user(int(userid))
         member = await guild.fetch_member(int(userid))
 
-        view = InsightView(user, member)
+        view = InsightView(
+            user,
+            member,
+            timeout=int(
+                self.bot.context.config.get("cymod_insight_timeout", 3600)
+            ),
+        )
         suspicions = view.suspicions
         if not len(suspicions):
             greet_channel = discord.utils.get(guild.text_channels, name="general-chat")
