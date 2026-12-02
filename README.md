@@ -11,10 +11,12 @@ Cynthia. It requires Cynthia's API 1 plugin support and Python 3.11.
 Add CyMod to Cynthia's `plugins.toml`:
 
 ```toml
-[[plugins]]
-name = "cymod"
-repository = "https://github.com/serenagrace/cymod"
+plugins = ["serenagrace/cymod"]
 ```
+
+Shorthand requires Cynthia 2.0.3 or later. Merge entries into your existing
+`plugins` array. Older hosts require explicitly named `[[plugins]]`
+entries with full GitHub URLs.
 
 Restart Cynthia in its non-root virtual environment to install and load the
 plugin. See Cynthia's plugin guide for trust, installation, and updates.
