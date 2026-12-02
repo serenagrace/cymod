@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import discord
+import pytest
 
 from cymod.bouncer import BouncerCog
 from cymod.insight import InsightView
@@ -136,6 +137,44 @@ def test_insight_event_updates_every_open_view():
         )
         assert second.status_section.content == first.status_section.content
         InsightView.VIEWS.clear()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "event", ["user_greeted", "user_kicked", "user_banned", "user_left"]
+)
+def test_insight_events_ignore_unknown_guilds_and_members(event):
+    async def run():
+        InsightView.VIEWS.clear()
+        user = make_user()
+        view = InsightView(user, make_member(user))
+        try:
+            await getattr(InsightView, event)(21, user.id)
+            await getattr(InsightView, event)(20, 999)
+            assert view.status_section is None
+            assert set(InsightView.VIEWS) == {"20"}
+        finally:
+            view.stop()
+            InsightView.VIEWS.clear()
+
+    asyncio.run(run())
+
+
+def test_member_remove_without_insights_still_deletes_greeting():
+    async def run():
+        InsightView.VIEWS.clear()
+        user = make_user()
+        member = make_member(user)
+        greeting = SimpleNamespace(delete=AsyncMock())
+        BouncerCog.GREETINGS["20"] = {"42": greeting}
+        try:
+            await BouncerCog(SimpleNamespace()).on_member_remove(member)
+            greeting.delete.assert_awaited_once()
+            assert "42" not in BouncerCog.GREETINGS["20"]
+        finally:
+            BouncerCog.GREETINGS.clear()
+            InsightView.VIEWS.clear()
 
     asyncio.run(run())
 

@@ -223,9 +223,8 @@ class InsightView(discord.ui.LayoutView):
     @classmethod
     async def user_greeted(cls, guild_id, user_id, auto=False):
         """Mark every active view for a user as greeted."""
-        if str(user_id) in cls.VIEWS[str(guild_id)]:
-            for view in cls.VIEWS[str(guild_id)][str(user_id)]:
-                await view.greeted(auto=auto)
+        for view in cls.VIEWS.get(str(guild_id), {}).get(str(user_id), []):
+            await view.greeted(auto=auto)
 
     async def kicked(self, auto=False):
         """Update status and remove actions after a kick."""
@@ -241,9 +240,8 @@ class InsightView(discord.ui.LayoutView):
     @classmethod
     async def user_kicked(cls, guild_id, user_id, auto=False):
         """Mark every active view for a user as kicked."""
-        if str(user_id) in cls.VIEWS[str(guild_id)]:
-            for view in cls.VIEWS[str(guild_id)][str(user_id)]:
-                await view.kicked(auto=auto)
+        for view in cls.VIEWS.get(str(guild_id), {}).get(str(user_id), []):
+            await view.kicked(auto=auto)
 
     async def banned(self, auto=False):
         """Update status and remove moderation actions after a ban."""
@@ -258,9 +256,8 @@ class InsightView(discord.ui.LayoutView):
     @classmethod
     async def user_banned(cls, guild_id, user_id, auto=False):
         """Mark every active view for a user as banned."""
-        if str(user_id) in cls.VIEWS[str(guild_id)]:
-            for view in cls.VIEWS[str(guild_id)][str(user_id)]:
-                await view.banned(auto=auto)
+        for view in cls.VIEWS.get(str(guild_id), {}).get(str(user_id), []):
+            await view.banned(auto=auto)
 
     async def left(self):
         """Update status after a voluntary departure and remove member actions."""
@@ -275,9 +272,8 @@ class InsightView(discord.ui.LayoutView):
     @classmethod
     async def user_left(cls, guild_id, user_id):
         """Mark every active view for a user as left."""
-        if str(user_id) in cls.VIEWS[str(guild_id)]:
-            for view in cls.VIEWS[str(guild_id)][str(user_id)]:
-                await view.left()
+        for view in cls.VIEWS.get(str(guild_id), {}).get(str(user_id), []):
+            await view.left()
 
     async def on_timeout(self):
         """Mark the view as expired, unregister it, and update its message."""
