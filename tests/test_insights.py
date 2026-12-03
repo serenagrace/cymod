@@ -278,7 +278,7 @@ def test_insight_ban_button_keeps_view_state_after_removing_action_row():
     asyncio.run(run())
 
 
-def test_bouncer_simulation_auto_bans_suspicious_user():
+def test_bouncer_simulation_auto_bans_suspicious_user(bot_factory):
     async def run():
         InsightView.VIEWS.clear()
         user = make_user(
@@ -291,14 +291,12 @@ def test_bouncer_simulation_auto_bans_suspicious_user():
         user_insights = SimpleNamespace(name="user-insights", send=AsyncMock())
         general_chat = SimpleNamespace(name="general-chat", send=AsyncMock())
         member.guild.text_channels = [user_insights, general_chat]
-        bot = SimpleNamespace(
-            fetch_user=AsyncMock(return_value=user),
-            config=SimpleNamespace(get=Mock(return_value="987")),
-        )
-
-        await BouncerCog(bot).on_member_join(member)
-
-        bot.config.get.assert_called_once_with("cymod_insight_timeout", 3600)
+        bot = bot_factory(987)
+        bot.fetch_user = AsyncMock(return_value=user)
+        try:
+            await BouncerCog(bot).on_member_join(member)
+        finally:
+            await bot.close()
         member.ban.assert_awaited_once()
         member.kick.assert_not_awaited()
         user_insights.send.assert_awaited_once()

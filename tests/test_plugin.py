@@ -49,35 +49,30 @@ def test_cynthia_loads_commands_and_cog_only_with_cymod_enabled(enabled):
     asyncio.run(run())
 
 
-def test_insight_command_uses_the_plugin_view():
+def test_insight_command_uses_the_plugin_view(bot_factory, monkeypatch):
     async def run():
         user = SimpleNamespace(id=42, mention="<@42>")
         member = SimpleNamespace(id=42)
+        bot = bot_factory(123)
+        bot.fetch_user = AsyncMock(return_value=user)
         interaction = SimpleNamespace(
-            client=SimpleNamespace(
-                fetch_user=AsyncMock(return_value=user),
-                config=SimpleNamespace(get=Mock(return_value="123")),
-            ),
+            client=bot,
             guild=SimpleNamespace(fetch_member=AsyncMock(return_value=member)),
             response=SimpleNamespace(defer=AsyncMock(), send_message=AsyncMock()),
             followup=SimpleNamespace(send=AsyncMock()),
         )
         view = object()
-        original = applications.InsightView
         captured = {}
 
         def make_view(actual_user, actual_member, *, timeout):
             captured["timeout"] = timeout
             return view
 
-        applications.InsightView = make_view
+        monkeypatch.setattr(applications, "InsightView", make_view)
         try:
             await applications.insight.callback(interaction, "42")
         finally:
-            applications.InsightView = original
-        interaction.client.config.get.assert_called_once_with(
-            "cymod_insight_timeout", 3600
-        )
+            await bot.close()
         assert captured["timeout"] == 123
         interaction.response.defer.assert_awaited_once_with(thinking=True)
         interaction.followup.send.assert_awaited_once_with(view=view)
